@@ -843,7 +843,15 @@
       textEl.focus();
     });
 
-    window.addEventListener('resize', function () { autoGrow($('#msg-input')); });
+    window.addEventListener('resize', function () { autoGrow($('#msg-input')); updatePlaceholder(); });
+  }
+
+  function updatePlaceholder() {
+    const el = $('#msg-input');
+    if (!el) return;
+    el.placeholder = window.innerWidth <= 760
+      ? '지시할 일을 남겨 주세요 (Enter 전송)'
+      : '지시할 일을 남겨 주세요. (Enter 전송 · Shift+Enter 줄바꿈)';
   }
 
   function autoGrow(el) {
@@ -855,6 +863,7 @@
   /* ── 시작 ───────────────────────────────────────────── */
   document.addEventListener('DOMContentLoaded', function () {
     bind();
+    updatePlaceholder();
     boot();
   });
 })();

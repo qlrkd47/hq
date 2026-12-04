@@ -497,7 +497,7 @@ svg{width:18px;height:18px;flex:none}
   .crew-meta b{font-size:12px}
   .avatar{width:28px;height:28px;border-radius:9px;font-size:12px}
   .dot-live{width:5px;height:5px}
-  .messages{height:min(38vh,340px);height:min(38dvh,340px);min-height:220px;padding:14px}
+  .messages{height:min(30vh,280px);height:min(30dvh,280px);min-height:200px;padding:14px}
   .msg{max-width:94%}
   .composer{padding:10px 12px 12px}
   .composer-label{width:100%;margin:0 0 -2px}
