@@ -860,10 +860,29 @@
     el.style.height = Math.min(el.scrollHeight, 150) + 'px';
   }
 
+  /* ── 웹 앱(PWA) ─────────────────────────────────────── */
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function (err) {
+      // 등록 실패해도 사이트는 그대로 동작한다 (캐시·오프라인 기능만 빠짐)
+      console.warn('서비스 워커 등록 실패:', err);
+    });
+  }
+
+  function initialTab() {
+    const valid = ['chat', 'missions', 'drafts'];
+    let tab = null;
+    try { tab = new URLSearchParams(location.search).get('tab'); } catch (e) { /* 무시 */ }
+    if (!tab && location.hash) tab = location.hash.replace('#', '');
+    if (valid.indexOf(tab) !== -1) switchTab(tab);
+  }
+
   /* ── 시작 ───────────────────────────────────────────── */
   document.addEventListener('DOMContentLoaded', function () {
+    initialTab();
     bind();
     updatePlaceholder();
     boot();
+    registerServiceWorker();
   });
 })();

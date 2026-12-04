@@ -530,3 +530,10 @@ svg{width:18px;height:18px;flex:none}
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
   .messages{scroll-behavior:auto}
 }
+
+/* 앱처럼 설치해 열었을 때(standalone) — 상태바·홈 인디케이터 자리 확보 */
+@media (display-mode:standalone){
+  html{background:var(--bg)}
+  .topbar{padding-top:calc(22px + env(safe-area-inset-top))}
+  .wrap{padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+}

@@ -7,8 +7,18 @@
 <meta name="description" content="박효정 님 전용 AI HQ — 작전 톡방, 오늘의 미션 보드, 원고 보관함">
 <meta name="theme-color" content="#0b0f17">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f17'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='30' font-weight='700' fill='%233b82f6' text-anchor='middle'%3EHQ%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./assets/style.css">
+
+<!-- 웹 앱(PWA) -->
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="application-name" content="작전본부">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="작전본부">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">
+<link rel="stylesheet" href="./assets/style.css?v=20261204">
 </head>
 <body>
 <div class="glow glow-blue"></div>
@@ -182,7 +192,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./assets/articles.js"></script>
-<script src="./assets/app.js"></script>
+<script src="./assets/articles.js?v=20261204"></script>
+<script src="./assets/app.js?v=20261204"></script>
 </body>
 </html>

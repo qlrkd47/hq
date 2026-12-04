@@ -4,7 +4,15 @@
 GitHub Pages로 서빙되는 정적 페이지 하나이고, 대화·미션 상태는 외부 JSON 저장소(MantleDB)에 보관해 폰과 PC가 같은 내용을 봅니다.
 
 - 주소: https://qlrkd47.github.io/hq/
-- 구성: `index.html` / `assets/style.css` / `assets/app.js` / `assets/articles.js`(원고 데이터)
+- 구성: `index.html` / `assets/style.css` / `assets/app.js` / `assets/articles.js`(원고 데이터) / `manifest.webmanifest` / `sw.js`
+
+## 웹 앱(PWA) 설치
+
+- 폰 브라우저에서 주소를 연 뒤 **홈 화면에 추가**하면 주소창 없는 전체화면(standalone) 앱으로 열립니다.
+  - Android 크롬: 우상단 ⋮ → "앱 설치" / "홈 화면에 추가"
+  - iPhone 사파리: 공유 → "홈 화면에 추가"
+- 아이콘: `assets/icon-192.png`, `assets/icon-512.png`, `assets/apple-touch-icon.png` (생성 스크립트 `assets/_make_icons.py`)
+- 서비스 워커(`sw.js`)는 HTML 문서를 네트워크 우선, 정적 파일(JS·CSS·아이콘)만 보조 캐시로 씁니다. `mantledb.sh` 동기화 API는 가로채지 않아 항상 실시간입니다.
 
 ## 기능
 
