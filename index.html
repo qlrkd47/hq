@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>비광 · 키링 · 부이 작전 본부</title>
+<meta name="description" content="박효정 님 전용 AI HQ — 작전 톡방, 오늘의 미션 보드, 원고 보관함">
+<meta name="theme-color" content="#0b0f17">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f17'/%3E%3Ctext x='32' y='44' font-family='system-ui,sans-serif' font-size='30' font-weight='700' fill='%233b82f6' text-anchor='middle'%3EHQ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./assets/style.css">
+</head>
+<body>
+<div class="glow glow-blue"></div>
+<div class="glow glow-purple"></div>
+<div class="glow glow-mint"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2.6 4.5 5.6v6.1c0 4.6 3.1 8.2 7.5 9.7 4.4-1.5 7.5-5.1 7.5-9.7V5.6L12 2.6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.6" stroke="currentColor" stroke-width="1.6"/><path d="M12 13.6v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </div>
+    <div class="brand-text">
+      <h1>비광 · 키링 · 부이 <span>작전 본부</span></h1>
+      <p>박효정 님 전용 AI HQ</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <button type="button" id="btn-refresh" class="btn ghost" title="서버에서 최신 상태를 다시 불러옵니다">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.7 4.3M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>새로고침</span>
+    </button>
+    <span id="sync-badge" class="sync-badge is-loading" role="status" aria-live="polite">
+      <i></i><span class="sync-text">연결 중…</span>
+    </span>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs-desktop" aria-label="화면 전환">
+  <button type="button" class="tab is-active" data-tab="chat">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12.4c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4 20.5l1.4-3.6A6.7 6.7 0 0 1 4 12.4c0-3.9 3.6-7 8-7s8 3.1 8 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>작전 톡방</span><b class="tab-count" id="count-chat" hidden></b>
+  </button>
+  <button type="button" class="tab" data-tab="missions">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    <span>미션 보드</span><b class="tab-count" id="count-missions" hidden></b>
+  </button>
+  <button type="button" class="tab" data-tab="drafts">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.5h6.5L19 9v11.5H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 3.5V9h5.5M10 13h5M10 16.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>원고 보관함</span><b class="tab-count" id="count-drafts">2</b>
+  </button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ───────────── 크루 ───────────── -->
+  <section class="crew" aria-label="작전 본부 멤버">
+    <div class="crew-item c-bikwang">
+      <span class="avatar">비</span>
+      <span class="crew-meta"><b>비광</b><small>글 · 발행 · 업무 총괄</small></span>
+      <span class="dot-live" title="상주"></span>
+    </div>
+    <div class="crew-item c-keyring">
+      <span class="avatar">키</span>
+      <span class="crew-meta"><b>키링</b><small>원격 브라우저 · PC 파트너</small></span>
+      <span class="dot-live" title="상주"></span>
+    </div>
+    <div class="crew-item c-vooy">
+      <span class="avatar">부</span>
+      <span class="crew-meta"><b>부이</b><small>새로 합류한 AI 비서</small></span>
+      <span class="dot-live" title="상주"></span>
+    </div>
+  </section>
+
+  <!-- ───────────── ① 작전 톡방 ───────────── -->
+  <section class="panel is-active" id="panel-chat" aria-label="작전 톡방">
+    <div class="chat-shell">
+      <div class="chat-head">
+        <div class="chat-title">
+          <b>작전 톡방</b>
+          <span id="chat-sub">폰 · PC 어디서 열어도 같은 대화</span>
+        </div>
+        <div class="chat-tools">
+          <span class="pill" id="msg-count">0개</span>
+        </div>
+      </div>
+
+      <div class="messages" id="messages" aria-live="polite"></div>
+
+      <div class="composer">
+        <div class="composer-row">
+          <span class="composer-label">발신자</span>
+          <div class="segmented" id="sender-toggle" role="group" aria-label="발신자 선택">
+            <button type="button" data-sender="박효정" class="is-active s-user">박효정</button>
+            <button type="button" data-sender="비광" class="s-bikwang">비광</button>
+            <button type="button" data-sender="키링" class="s-keyring">키링</button>
+            <button type="button" data-sender="부이" class="s-vooy">부이</button>
+          </div>
+        </div>
+        <div class="composer-row mentions">
+          <span class="composer-label">멘션</span>
+          <button type="button" class="chip mention-chip m-bikwang" data-mention="@비광">@비광</button>
+          <button type="button" class="chip mention-chip m-keyring" data-mention="@키링">@키링</button>
+          <button type="button" class="chip mention-chip m-vooy" data-mention="@부이">@부이</button>
+          <button type="button" class="chip mention-chip m-all" data-mention="@전체">@전체</button>
+        </div>
+        <div class="composer-row input-row">
+          <textarea id="msg-input" rows="1" placeholder="지시할 일을 남겨 주세요. (Enter 전송 · Shift+Enter 줄바꿈)" maxlength="2000"></textarea>
+          <button type="button" id="btn-send" class="btn primary send">
+            <span>전송</span>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-4.6 16-3.7-6.4L4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── ② 미션 보드 ───────────── -->
+  <section class="panel" id="panel-missions" aria-label="오늘의 미션 보드">
+    <div class="board-head">
+      <div>
+        <b>오늘의 미션 보드</b>
+        <span id="mission-sub">담당자별로 무엇이 남았는지 한눈에</span>
+      </div>
+      <div class="filters" id="mission-filters" role="group" aria-label="미션 필터">
+        <button type="button" class="chip is-active" data-filter="all">전체</button>
+        <button type="button" class="chip" data-filter="비광">비광</button>
+        <button type="button" class="chip" data-filter="키링">키링</button>
+        <button type="button" class="chip" data-filter="부이">부이</button>
+        <button type="button" class="chip" data-filter="done">완료</button>
+      </div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <form class="mission-add" id="mission-form" autocomplete="off">
+      <input id="mission-input" type="text" maxlength="120" placeholder="새 미션을 적어 주세요 (예: 저녁 9시 라이어 11회 본방 체크)">
+      <select id="mission-owner" aria-label="담당자 선택">
+        <option value="비광">비광</option>
+        <option value="키링">키링</option>
+        <option value="부이">부이</option>
+      </select>
+      <button type="submit" class="btn primary">추가</button>
+    </form>
+  </section>
+
+  <!-- ───────────── ③ 원고 보관함 ───────────── -->
+  <section class="panel" id="panel-drafts" aria-label="원고 보관함">
+    <div class="board-head">
+      <div>
+        <b>원고 보관함</b>
+        <span>2026-12-04 발행 대기 원고 2편 · 제목 / 본문 / 태그 복사</span>
+      </div>
+    </div>
+    <p class="notice">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5 21 19H3L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v4.2M12 16.4v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      <span>사진 zip 파일은 피클 채팅방에서 다운로드해 주세요. 저작권 때문에 이 페이지에는 사진을 싣지 않았습니다. 본문의 <code>[사진1]</code> 표시 자리에 받은 사진을 넣으면 됩니다.</span>
+    </p>
+    <div class="drafts" id="drafts"></div>
+  </section>
+
+  <footer class="foot">
+    <p><b>공개 페이지 안내</b> — 이 주소를 아는 사람은 누구나 대화와 미션을 볼 수 있습니다. 전화번호·주소·비밀번호 같은 개인정보는 남기지 마세요.</p>
+    <p class="foot-dim">비광 · 키링 · 부이 작전 본부 · <span id="foot-sync">동기화 준비 중</span></p>
+  </footer>
+</main>
+
+<nav class="tabbar" id="tabs-mobile" aria-label="화면 전환 (모바일)">
+  <button type="button" class="tabbar-btn is-active" data-tab="chat">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12.4c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4 20.5l1.4-3.6A6.7 6.7 0 0 1 4 12.4c0-3.9 3.6-7 8-7s8 3.1 8 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>톡방</span>
+  </button>
+  <button type="button" class="tabbar-btn" data-tab="missions">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.7"/></svg>
+    <span>미션</span>
+  </button>
+  <button type="button" class="tabbar-btn" data-tab="drafts">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.5h6.5L19 9v11.5H7z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 3.5V9h5.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+    <span>원고</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./assets/articles.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
