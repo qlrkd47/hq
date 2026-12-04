@@ -748,7 +748,7 @@
 
       const note = document.createElement('p');
       note.className = 'draft-note';
-      note.innerHTML = '<span>📎</span><span><b>사진 zip 파일은 피클 채팅방에서 다운로드해 주세요.</b> 본문의 <code class="draft-code">[사진1]</code> 자리에 사진을 넣고 발행하면 됩니다.</span>';
+      note.innerHTML = '<span>📎</span><span><b>사진은 저작권 때문에 이 페이지에 싣지 않았습니다.</b> 본문의 <code class="draft-code">[사진1]</code> 자리에 받은 사진 파일을 넣고 발행하면 됩니다.</span>';
       card.appendChild(note);
 
       wrap.appendChild(card);
