@@ -674,7 +674,7 @@
       const top = document.createElement('div');
       top.className = 'draft-top';
       top.innerHTML =
-        '<span class="badge">방송·연예</span>' +
+        '<span class="badge">' + esc(a.category || '방송·연예') + '</span>' +
         '<span class="badge date">' + esc(a.date) + '</span>' +
         '<span class="badge media">사진 ' + esc(a.media || '') + '</span>' +
         '<span class="spacer"></span>' +
