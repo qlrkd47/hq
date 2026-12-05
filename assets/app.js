@@ -71,6 +71,11 @@
       return '<span class="mention ' + MENTION_CLASS[name] + '">' + m + '</span>';
     });
   }
+  function fmtBytes(n) {
+    if (!n || n < 1024) return (n || 0) + 'B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + 'KB';
+    return (n / (1024 * 1024)).toFixed(1) + 'MB';
+  }
   function fmtTime(iso) {
     const d = new Date(iso);
     if (isNaN(d)) return '';
@@ -718,6 +723,22 @@
       const actions = document.createElement('div');
       actions.className = 'draft-actions';
 
+      if (a.zipUrl) {
+        const zip = document.createElement('a');
+        zip.className = 'copy-btn zip-btn';
+        zip.href = a.zipUrl;
+        zip.setAttribute('download', a.zipUrl.split('/').pop());
+        zip.setAttribute('rel', 'noopener');
+        zip.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v11M7.5 10 12 14.5 16.5 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 16.5v2a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>사진 zip 받기';
+        if (a.photoCount) {
+          const cnt = document.createElement('span');
+          cnt.className = 'zip-meta';
+          cnt.textContent = a.photoCount + '장' + (a.zipBytes ? ' · ' + fmtBytes(a.zipBytes) : '');
+          zip.appendChild(cnt);
+        }
+        actions.appendChild(zip);
+      }
+
       const copyBody = document.createElement('button');
       copyBody.type = 'button';
       copyBody.className = 'copy-btn';
@@ -748,7 +769,7 @@
 
       const note = document.createElement('p');
       note.className = 'draft-note';
-      note.innerHTML = '<span>📎</span><span><b>사진은 저작권 때문에 이 페이지에 싣지 않았습니다.</b> 본문의 <code class="draft-code">[사진1]</code> 자리에 받은 사진 파일을 넣고 발행하면 됩니다.</span>';
+      note.innerHTML = '<span>📎</span><span><b>사진은 저작권 때문에 화면에 싣지 않았습니다.</b> 위 <code class="draft-code">사진 zip 받기</code> 버튼으로 한 번에 내려받아, 본문의 <code class="draft-code">[사진1]</code> 자리에 넣고 발행하면 됩니다.</span>';
       card.appendChild(note);
 
       wrap.appendChild(card);

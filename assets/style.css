@@ -438,6 +438,13 @@ svg{width:18px;height:18px;flex:none}
 .copy-btn svg{width:14px;height:14px}
 .copy-btn.is-done{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.4);color:#a7f3d8}
 .copy-btn.small{padding:5px 10px;font-size:11.5px}
+.zip-btn{
+  text-decoration:none;color:#a7f3d8;
+  background:linear-gradient(140deg,rgba(16,185,129,.18),rgba(16,185,129,.07));
+  border-color:rgba(16,185,129,.42);
+}
+.zip-btn:hover{background:rgba(16,185,129,.26);color:#d6fff0;border-color:rgba(16,185,129,.6)}
+.zip-meta{font-size:10.8px;font-weight:700;color:rgba(167,243,216,.75);margin-left:2px}
 .toggle-body{border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 11px;font-size:11.5px;font-weight:700}
 .toggle-body:hover{color:var(--text-dim);border-color:var(--line-strong)}
 

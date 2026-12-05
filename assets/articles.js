@@ -1,4 +1,5 @@
 // 원고 보관함 데이터 - 2026-12-05 갱신 (draft.md 원본)
+// 2026-12-05: 카드별 사진 압축 파일 경로(zipUrl, photoCount, zipBytes) 추가 — assets/photos/
 // 주의: 이 파일의 첫 줄에 블록 주석을 쓰지 말 것 (경로 표기에 별표가 들어감)
 window.HQ_ARTICLES = [
   {
@@ -18,7 +19,10 @@ window.HQ_ARTICLES = [
     "date": "2026-12-05",
     "category": "방송·연예",
     "label": "전도연 크리틱스초이스 후보",
-    "media": "넷플릭스 공식 포스터·스틸 3장"
+    "media": "넷플릭스 공식 포스터·스틸 3장",
+    "photoCount": 3,
+    "zipUrl": "./assets/photos/jeondoyeon-2026-12-05-photos.zip",
+    "zipBytes": 623371
   },
   {
     "id": "weekenddramas1205",
@@ -37,7 +41,10 @@ window.HQ_ARTICLES = [
     "date": "2026-12-05",
     "category": "방송·연예",
     "label": "기프트 vs 신의 구슬",
-    "media": "tvN·JTBC 공식 포스터·스틸 3장"
+    "media": "tvN·JTBC 공식 포스터·스틸 3장",
+    "photoCount": 3,
+    "zipUrl": "./assets/photos/weekenddramas-2026-12-05-photos.zip",
+    "zipBytes": 374684
   },
   {
     "id": "kimsoohyun",
@@ -56,7 +63,10 @@ window.HQ_ARTICLES = [
     "date": "2026-12-04",
     "category": "방송·연예",
     "label": "김수현 대만 출국",
-    "media": "뉴스1 보도사진 3장"
+    "media": "뉴스1 보도사진 3장",
+    "photoCount": 3,
+    "zipUrl": "./assets/photos/kimsoohyun-2026-12-04-photos.zip",
+    "zipBytes": 645622
   },
   {
     "id": "jeolwollyang",
@@ -75,6 +85,9 @@ window.HQ_ARTICLES = [
     "date": "2026-12-04",
     "category": "방송·연예",
     "label": "중드 절월량",
-    "media": "티빙 키아트·포스터 3장"
+    "media": "티빙 키아트·포스터 3장",
+    "photoCount": 3,
+    "zipUrl": "./assets/photos/jeolwollyang-2026-12-04-photos.zip",
+    "zipBytes": 537170
   }
 ];
