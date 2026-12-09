@@ -5,7 +5,7 @@
    · 정적 파일  : 보조 캐시(stale-while-revalidate) → 즉시 뜨고 뒤에서 갱신
    · mantledb.sh 등 외부 API : 손대지 않음(브라우저가 그대로 네트워크로)
    ========================================================= */
-const VERSION = '2026-12-09.5';
+const VERSION = '2026-12-09.6';
 const CACHE = 'hq-static-' + VERSION;
 const OFFLINE_FALLBACK = './index.html';
 
@@ -13,9 +13,9 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/style.css?v=20261209e',
-  './assets/app.js?v=20261209e',
-  './assets/articles.js?v=20261209e',
+  './assets/style.css?v=20261209f',
+  './assets/app.js?v=20261209f',
+  './assets/articles.js?v=20261209f',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'
