@@ -1,3 +1,4 @@
+// 2026-12-10 새벽: 유퀴즈 박진영 편 사진 zip 고해상도(1200px·표준 baseline JPEG)로 교체 — 네이버 에디터 대표사진·투명 문제 해결
 // 2026-12-09 밤: tvN 《유 퀴즈 온 더 블럭》 372회 박진영 편 원고 추가 (총 29편) — assets/photos/youquiz-parkjinyoung-2026-12-09-photos.zip
 // 2026-12-09 저녁: EBS1 《극한직업》 937회 1박 3식 찜질방(양평) 원고 추가 (총 28편) — assets/photos/geukhan-1night3meals-2026-12-09-photos.zip
 // 2026-12-09 낮 12시: 중드 《천향》 원고 추가 (총 27편) — assets/photos/cheonhyang-2026-12-09-photos.zip
@@ -38,10 +39,10 @@ window.HQ_ARTICLES = [
     "date": "2026-12-09",
     "category": "방송·연예",
     "label": "유퀴즈 박진영",
-    "media": "tvN 공식 4컷 스틸 2장·유재석·박진영 스틸 1장",
+    "media": "tvN 공식 유재석·박진영 투샷 1장·4컷 스틸 1장·박진영 포토부스 스틸 1장",
     "photoCount": 3,
     "zipUrl": "./assets/photos/youquiz-parkjinyoung-2026-12-09-photos.zip",
-    "zipBytes": 114730
+    "zipBytes": 478270
   },
   {
     "id": "geukhan-1night3meals-2026-12-09",
