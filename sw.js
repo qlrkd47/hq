@@ -5,7 +5,7 @@
    · 정적 파일  : 보조 캐시(stale-while-revalidate) → 즉시 뜨고 뒤에서 갱신
    · mantledb.sh 등 외부 API : 손대지 않음(브라우저가 그대로 네트워크로)
    ========================================================= */
-const VERSION = '2026-12-13.1';
+const VERSION = '2026-12-13.2';
 const CACHE = 'hq-static-' + VERSION;
 const OFFLINE_FALLBACK = './index.html';
 
