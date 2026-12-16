@@ -13,9 +13,9 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/style.css?v=20261216g',
-  './assets/app.js?v=20261216g',
-  './assets/articles.js?v=20261216g',
+  './assets/style.css?v=20261216h',
+  './assets/app.js?v=20261216h',
+  './assets/articles.js?v=20261216h',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'

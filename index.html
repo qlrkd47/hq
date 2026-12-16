@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>비광 · 키링 · 부이 작전 본부</title>
-<meta name="description" content="박효정 님 전용 AI HQ — 작전 톡방, 오늘의 미션 보드, 원고 보관함">
+<meta name="description" content="박효정 님 전용 AI HQ — 원고 보관함, 오늘의 미션 보드">
 <meta name="theme-color" content="#0b0f17">
 <meta name="color-scheme" content="dark">
 
@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./assets/icon-512.png">
-<link rel="stylesheet" href="./assets/style.css?v=20261216g">
+<link rel="stylesheet" href="./assets/style.css?v=20261216h">
 </head>
 <body>
 <div class="glow glow-blue"></div>
@@ -55,10 +55,6 @@
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
     <span>미션 보드</span><b class="tab-count" id="count-missions" hidden></b>
   </button>
-  <button type="button" class="tab" data-tab="chat">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12.4c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4 20.5l1.4-3.6A6.7 6.7 0 0 1 4 12.4c0-3.9 3.6-7 8-7s8 3.1 8 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-    <span>작전 톡방</span><b class="tab-count" id="count-chat" hidden></b>
-  </button>
 </nav>
 
 <main class="wrap">
@@ -82,50 +78,7 @@
     </div>
   </section>
 
-  <!-- ───────────── ① 작전 톡방 ───────────── -->
-  <section class="panel" id="panel-chat" aria-label="작전 톡방">
-    <div class="chat-shell">
-      <div class="chat-head">
-        <div class="chat-title">
-          <b>작전 톡방</b>
-          <span id="chat-sub">폰 · PC 어디서 열어도 같은 대화</span>
-        </div>
-        <div class="chat-tools">
-          <span class="pill" id="msg-count">0개</span>
-        </div>
-      </div>
-
-      <div class="messages" id="messages" aria-live="polite"></div>
-
-      <div class="composer">
-        <div class="composer-row">
-          <span class="composer-label">발신자</span>
-          <div class="segmented" id="sender-toggle" role="group" aria-label="발신자 선택">
-            <button type="button" data-sender="박효정" class="is-active s-user">박효정</button>
-            <button type="button" data-sender="비광" class="s-bikwang">비광</button>
-            <button type="button" data-sender="키링" class="s-keyring">키링</button>
-            <button type="button" data-sender="부이" class="s-vooy">부이</button>
-          </div>
-        </div>
-        <div class="composer-row mentions">
-          <span class="composer-label">멘션</span>
-          <button type="button" class="chip mention-chip m-bikwang" data-mention="@비광">@비광</button>
-          <button type="button" class="chip mention-chip m-keyring" data-mention="@키링">@키링</button>
-          <button type="button" class="chip mention-chip m-vooy" data-mention="@부이">@부이</button>
-          <button type="button" class="chip mention-chip m-all" data-mention="@전체">@전체</button>
-        </div>
-        <div class="composer-row input-row">
-          <textarea id="msg-input" rows="1" placeholder="지시할 일을 남겨 주세요. (Enter 전송 · Shift+Enter 줄바꿈)" maxlength="2000"></textarea>
-          <button type="button" id="btn-send" class="btn primary send">
-            <span>전송</span>
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12 20 4l-4.6 16-3.7-6.4L4 12Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ───────────── ② 미션 보드 ───────────── -->
+  <!-- ───────────── ① 미션 보드 ───────────── -->
   <section class="panel" id="panel-missions" aria-label="오늘의 미션 보드">
     <div class="board-head">
       <div>
@@ -154,7 +107,7 @@
     </form>
   </section>
 
-  <!-- ───────────── ③ 원고 보관함 ───────────── -->
+  <!-- ───────────── ② 원고 보관함 ───────────── -->
   <section class="panel is-active" id="panel-drafts" aria-label="원고 보관함">
     <div class="board-head">
       <div>
@@ -170,7 +123,7 @@
   </section>
 
   <footer class="foot">
-    <p><b>공개 페이지 안내</b> — 이 주소를 아는 사람은 누구나 대화와 미션을 볼 수 있습니다. 전화번호·주소·비밀번호 같은 개인정보는 남기지 마세요.</p>
+    <p><b>공개 페이지 안내</b> — 이 주소를 아는 사람은 누구나 원고와 미션을 볼 수 있습니다. 전화번호·주소·비밀번호 같은 개인정보는 남기지 마세요.</p>
     <p class="foot-dim">비광 · 키링 · 부이 작전 본부 · <span id="foot-sync">동기화 준비 중</span></p>
   </footer>
 </main>
@@ -184,15 +137,11 @@
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.7"/></svg>
     <span>미션</span>
   </button>
-  <button type="button" class="tabbar-btn" data-tab="chat">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12.4c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4 20.5l1.4-3.6A6.7 6.7 0 0 1 4 12.4c0-3.9 3.6-7 8-7s8 3.1 8 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-    <span>톡방</span>
-  </button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="./assets/articles.js?v=20261216g"></script>
-<script src="./assets/app.js?v=20261216g"></script>
+<script src="./assets/articles.js?v=20261216h"></script>
+<script src="./assets/app.js?v=20261216h"></script>
 </body>
 </html>

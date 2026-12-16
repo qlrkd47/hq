@@ -445,6 +445,33 @@ svg{width:18px;height:18px;flex:none}
 }
 .zip-btn:hover{background:rgba(16,185,129,.26);color:#d6fff0;border-color:rgba(16,185,129,.6)}
 .zip-meta{font-size:10.8px;font-weight:700;color:rgba(167,243,216,.75);margin-left:2px}
+
+/* 이전 원고 더 보기 */
+.draft-more{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  width:100%;padding:16px 18px;margin-top:2px;
+  border-radius:var(--radius);border:1px dashed var(--line-strong);
+  background:linear-gradient(180deg,rgba(20,29,43,.72),rgba(12,17,27,.72));
+  color:var(--text-dim);font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  transition:background .16s,color .16s,border-color .16s,transform .16s;
+}
+.draft-more:hover{
+  color:var(--text);border-color:rgba(59,130,246,.55);
+  background:linear-gradient(180deg,rgba(59,130,246,.14),rgba(20,29,43,.8));
+}
+.draft-more:active{transform:scale(.995)}
+.draft-more::before{
+  content:"\2193";font-size:14px;line-height:1;color:#9ec3ff;
+}
+.draft-more-label{color:#cfe0ff}
+.draft-more-meta{
+  font-size:11.5px;font-weight:700;color:var(--muted);
+  padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(148,163,184,.08);
+}
+.draft-end{
+  margin:2px 0 0;padding:16px;text-align:center;font-size:12px;color:var(--muted);
+  border-radius:var(--radius);border:1px dashed var(--line);background:rgba(15,22,34,.5);
+}
 .toggle-body{border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 11px;font-size:11.5px;font-weight:700}
 .toggle-body:hover{color:var(--text-dim);border-color:var(--line-strong)}
 

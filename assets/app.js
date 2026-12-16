@@ -42,6 +42,7 @@
   ];
 
   /* ── 상태 ───────────────────────────────────────────── */
+  const CHAT = !!document.getElementById('messages');   // 톡방 화면이 남아 있을 때만 대화 기능을 건다
   const state = {
     tab: 'drafts',
     sender: localStorage.getItem(LS.sender) || '박효정',
@@ -51,7 +52,8 @@
     sending: 0,
     booted: false,
     lastSync: null,
-    status: 'loading'
+    status: 'loading',
+    draftShown: 0
   };
 
   /* ── 유틸 ───────────────────────────────────────────── */
@@ -167,17 +169,18 @@
       try { localStorage.setItem(LS.last, state.lastSync.toISOString()); } catch (e) {}
     }
     const foot = $('#foot-sync');
-    const sub = $('#chat-sub');
+    const sub = $('#chat-sub');   // 톡방 화면이 있을 때만 있는 요소
+    const setSub = function (t) { if (sub) sub.textContent = t; };
     if (kind === 'ok') {
       const t = fmtTime(state.lastSync.toISOString());
-      foot.textContent = '서버 동기화 ' + t + ' · 10초마다 자동 확인';
-      sub.textContent = '폰 · PC 어디서 열어도 같은 대화 · 마지막 확인 ' + t;
+      if (foot) foot.textContent = '서버 동기화 ' + t + ' · 10초마다 자동 확인';
+      setSub('폰 · PC 어디서 열어도 같은 대화 · 마지막 확인 ' + t);
     } else if (kind === 'error') {
-      foot.textContent = '서버 연결 실패 · 이 기기에만 저장 중';
-      sub.textContent = '서버에 연결하지 못했습니다. 새로고침을 눌러 주세요.';
+      if (foot) foot.textContent = '서버 연결 실패 · 이 기기에만 저장 중';
+      setSub('서버에 연결하지 못했습니다. 새로고침을 눌러 주세요.');
     } else {
-      foot.textContent = '동기화 준비 중';
-      sub.textContent = '폰 · PC 어디서 열어도 같은 대화';
+      if (foot) foot.textContent = '동기화 준비 중';
+      setSub('폰 · PC 어디서 열어도 같은 대화');
     }
   }
 
@@ -209,16 +212,18 @@
     setStatus('loading', '연결 중…');
 
     try {
-      const remote = await Promise.all([getJSON(K_MSG), getJSON(K_MIS)]);
+      const remote = await Promise.all([CHAT ? getJSON(K_MSG) : Promise.resolve(null), getJSON(K_MIS)]);
 
       let needMsgSeed = false;
       let needMisSeed = false;
 
-      if (remote[0] && Array.isArray(remote[0].messages)) {
-        state.messages = remote[0].messages;
-      } else {
-        state.messages = defaultMessages();
-        needMsgSeed = true;
+      if (CHAT) {
+        if (remote[0] && Array.isArray(remote[0].messages)) {
+          state.messages = remote[0].messages;
+        } else {
+          state.messages = defaultMessages();
+          needMsgSeed = true;
+        }
       }
       if (remote[1] && Array.isArray(remote[1].missions)) {
         state.missions = remote[1].missions;
@@ -256,7 +261,7 @@
     }
     refreshing = true;
     try {
-      const remote = await Promise.all([getJSON(K_MSG), getJSON(K_MIS)]);
+      const remote = await Promise.all([CHAT ? getJSON(K_MSG) : Promise.resolve(null), getJSON(K_MIS)]);
       if (remote[0] && Array.isArray(remote[0].messages) && state.sending === 0) {
         const incoming = remote[0].messages;
         if (JSON.stringify(incoming) !== JSON.stringify(state.messages)) {
@@ -341,6 +346,7 @@
 
   /* ── 탭 ─────────────────────────────────────────────── */
   function switchTab(tab) {
+    if (tab !== 'drafts' && tab !== 'missions') tab = 'drafts';
     state.tab = tab;
     $$('.tab').forEach(function (b) { b.classList.toggle('is-active', b.dataset.tab === tab); });
     $$('.tabbar-btn').forEach(function (b) { b.classList.toggle('is-active', b.dataset.tab === tab); });
@@ -352,6 +358,7 @@
   /* ── 톡방 렌더 ──────────────────────────────────────── */
   function renderMessages() {
     const box = $('#messages');
+    if (!box) return;
     const list = state.messages;
     box.innerHTML = '';
 
@@ -407,7 +414,8 @@
     });
     box.appendChild(frag);
 
-    $('#msg-count').textContent = list.length + '개';
+    const count = $('#msg-count');
+    if (count) count.textContent = list.length + '개';
     scrollChatToEnd();
   }
 
@@ -705,13 +713,10 @@
     }
   }
 
-  /* ── 원고 보관함 ────────────────────────────────────── */
-  function renderDrafts() {
-    const wrap = $('#drafts');
-    const articles = window.HQ_ARTICLES || [];
-    wrap.innerHTML = '';
+  /* ── 원고 보관함 (10편씩 끊어서 그린다) ─────────────── */
+  const DRAFT_PAGE = 10;
 
-    articles.forEach(function (a) {
+  function buildDraftCard(a) {
       const card = document.createElement('article');
       card.className = 'draft';
 
@@ -816,16 +821,53 @@
       note.innerHTML = '<span>📎</span><span><b>사진은 저작권 때문에 화면에 싣지 않았습니다.</b> 위 <code class="draft-code">사진 zip 받기</code> 버튼으로 한 번에 내려받아, 본문의 <code class="draft-code">[사진1]</code> 자리에 넣고 발행하면 됩니다.</span>';
       card.appendChild(note);
 
-      wrap.appendChild(card);
-    });
+    return card;
+  }
+
+  function renderDrafts() {
+    const wrap = $('#drafts');
+    if (!wrap) return;
+    const articles = window.HQ_ARTICLES || [];
+    wrap.innerHTML = '';
+
+    if (!state.draftShown) state.draftShown = DRAFT_PAGE;
+    const shown = Math.min(state.draftShown, articles.length);
+    state.draftShown = shown;
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < shown; i++) frag.appendChild(buildDraftCard(articles[i]));
+    wrap.appendChild(frag);
+
+    const rest = articles.length - shown;
+    if (rest > 0) {
+      const step = Math.min(DRAFT_PAGE, rest);
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'draft-more';
+      more.id = 'draft-more';
+      more.innerHTML = '<span class="draft-more-label">이전 원고 더 보기</span>' +
+        '<span class="draft-more-meta">' + step + '편 더 보기 · 남은 ' + rest + '편</span>';
+      more.addEventListener('click', function () {
+        state.draftShown = Math.min(articles.length, shown + DRAFT_PAGE);
+        renderDrafts();
+        const first = $('#drafts').children[shown];
+        if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      });
+      wrap.appendChild(more);
+    } else if (articles.length > DRAFT_PAGE) {
+      const end = document.createElement('p');
+      end.className = 'draft-end';
+      end.textContent = '원고 ' + articles.length + '편을 모두 펼쳤습니다.';
+      wrap.appendChild(end);
+    }
   }
 
   /* ── 렌더 전체 ──────────────────────────────────────── */
   function renderAll() {
-    renderMessages();
+    if (CHAT) renderMessages();
     renderMissions();
     renderDrafts();
-    applySender();
+    if (CHAT) applySender();
   }
 
   function applySender() {
@@ -834,17 +876,8 @@
     });
   }
 
-  /* ── 이벤트 ─────────────────────────────────────────── */
-  function bind() {
-    $('#btn-refresh').addEventListener('click', function () { hardRefresh(); });
-
-    $$('.tab').forEach(function (b) {
-      b.addEventListener('click', function () { switchTab(b.dataset.tab); });
-    });
-    $$('.tabbar-btn').forEach(function (b) {
-      b.addEventListener('click', function () { switchTab(b.dataset.tab); });
-    });
-
+  /* 톡방 화면이 남아 있을 때만 대화 조작을 건다 */
+  function bindChat() {
     $$('#sender-toggle button').forEach(function (b) {
       b.addEventListener('click', function () {
         state.sender = b.dataset.sender;
@@ -887,6 +920,21 @@
       autoGrow(input);
       sendMessage(text);
     }
+
+  }
+
+  /* ── 이벤트 ─────────────────────────────────────────── */
+  function bind() {
+    $('#btn-refresh').addEventListener('click', function () { hardRefresh(); });
+
+    $$('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { switchTab(b.dataset.tab); });
+    });
+    $$('.tabbar-btn').forEach(function (b) {
+      b.addEventListener('click', function () { switchTab(b.dataset.tab); });
+    });
+
+    if (CHAT) bindChat();
 
     $$('#mission-filters .chip').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -935,7 +983,7 @@
   }
 
   function initialTab() {
-    const valid = ['chat', 'missions', 'drafts'];
+    const valid = ['drafts', 'missions'];
     let tab = null;
     try { tab = new URLSearchParams(location.search).get('tab'); } catch (e) { /* 무시 */ }
     if (!tab && location.hash) tab = location.hash.replace('#', '');
