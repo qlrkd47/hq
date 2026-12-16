@@ -43,7 +43,7 @@
 
   /* ── 상태 ───────────────────────────────────────────── */
   const state = {
-    tab: 'chat',
+    tab: 'drafts',
     sender: localStorage.getItem(LS.sender) || '박효정',
     filter: 'all',
     messages: [],
