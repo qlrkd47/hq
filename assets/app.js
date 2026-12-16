@@ -291,6 +291,50 @@
     refresh({});
   }, POLL_MS);
 
+  /* ── 새로고침 버튼: 화면·원고까지 실제로 새로 받아온다 ── */
+  let hardReloading = false;
+  function hardRefresh() {
+    if (hardReloading) return;
+    hardReloading = true;
+    setStatus('loading', '최신 화면 불러오는 중…');
+    $('#btn-refresh').classList.add('spin');
+    toast('최신 화면·원고를 다시 불러옵니다…');
+
+    // 현재 보고 있던 탭을 유지하면서, 문서 캐시를 우회하는 새 주소로 이동한다
+    const target = location.pathname + '?v=' + Date.now() + '&tab=' + state.tab;
+    let moved = false;
+    function go() {
+      if (moved) return;
+      moved = true;
+      location.replace(target);
+    }
+
+    // 서비스 워커 캐시·등록부터 갱신하고, 늦어져도 1.5초 뒤에는 무조건 새 화면으로
+    setTimeout(go, 1500);
+    try {
+      if (!('serviceWorker' in navigator)) { go(); return; }
+      navigator.serviceWorker.getRegistration().then(function (reg) {
+        if (!reg) return go();
+        const clearCaches = function () {
+          if (!window.caches) return Promise.resolve();
+          return caches.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) {
+              if (k.indexOf('hq-') === 0) return caches.delete(k);
+            }));
+          });
+        };
+        // 새 워커가 대기 중이면 바로 활성화 요청
+        if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+        return Promise.all([
+          reg.update().catch(function () {}),
+          clearCaches().catch(function () {})
+        ]);
+      }).catch(function () {}).then(go);
+    } catch (e) {
+      go();
+    }
+  }
+
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) refresh({});
   });
@@ -792,7 +836,7 @@
 
   /* ── 이벤트 ─────────────────────────────────────────── */
   function bind() {
-    $('#btn-refresh').addEventListener('click', function () { refresh({ manual: true }); });
+    $('#btn-refresh').addEventListener('click', function () { hardRefresh(); });
 
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { switchTab(b.dataset.tab); });

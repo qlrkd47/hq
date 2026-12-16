@@ -5,7 +5,7 @@
    · 정적 파일  : 보조 캐시(stale-while-revalidate) → 즉시 뜨고 뒤에서 갱신
    · mantledb.sh 등 외부 API : 손대지 않음(브라우저가 그대로 네트워크로)
    ========================================================= */
-const VERSION = '2026-12-16.6';
+const VERSION = '2026-12-16.7';
 const CACHE = 'hq-static-' + VERSION;
 const OFFLINE_FALLBACK = './index.html';
 
@@ -13,9 +13,9 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/style.css?v=20261216f',
-  './assets/app.js?v=20261216f',
-  './assets/articles.js?v=20261216f',
+  './assets/style.css?v=20261216g',
+  './assets/app.js?v=20261216g',
+  './assets/articles.js?v=20261216g',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'
@@ -53,10 +53,27 @@ function isHTMLRequest(request, url) {
   return accept.indexOf('text/html') !== -1;
 }
 
+// 브라우저 HTTP 캐시를 건너뛰고 항상 서버 최신본을 받아오는 요청을 만든다
+// (navigate 요청은 init을 못 바꾸므로 URL로 다시 만든다)
+function freshRequest(request) {
+  try {
+    return new Request(request, { cache: 'no-cache' });
+  } catch (e) { /* navigate 등 init 변경 불가 → 아래에서 URL로 재구성 */ }
+  try {
+    return new Request(request.url, {
+      cache: 'no-cache',
+      credentials: request.credentials,
+      headers: request.headers
+    });
+  } catch (e) {
+    return request;
+  }
+}
+
 // HTML: 네트워크 → 실패 시 캐시 사본
 async function networkFirst(request) {
   try {
-    const res = await fetch(request);
+    const res = await fetch(freshRequest(request));
     if (res && res.ok) {
       const copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(request, copy); });
