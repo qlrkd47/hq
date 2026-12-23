@@ -1,5 +1,5 @@
 /* =========================================================
-   비광 · 키링 · 부이 작전 본부 — 앱 로직
+   AI비서 작전 본부 — 앱 로직
    동기화 백엔드: MantleDB (무인증 · CORS 허용 JSON KV)
    ========================================================= */
 (function () {
@@ -19,25 +19,101 @@
     last: 'hq.lastSync.v1'
   };
   const TZ = 'Asia/Seoul';
-  const OWNERS = ['비광', '키링', '부이'];
+  const OWNERS = ['피클', '키링', '버드'];
+  // 예전 이름(2026-12-23 이전) 데이터 호환 — '비광' → '피클', '부이' → '버드'
+  const OWNER_ALIAS = { '비광': '피클', '부이': '버드' };
 
-  const SENDER_CLASS = { '박효정': 'user', '비광': 'bikwang', '키링': 'keyring', '부이': 'vooy' };
-  const SENDER_INITIAL = { '박효정': '박', '비광': '비', '키링': '키', '부이': '부' };
-  const MENTION_CLASS = { '비광': 'm-bikwang', '키링': 'm-keyring', '부이': 'm-vooy', '전체': 'm-all' };
+  const SENDER_CLASS = { '박효정': 'user', '피클': 'pickle', '키링': 'keyring', '버드': 'bird' };
+  const SENDER_INITIAL = { '박효정': '박', '피클': '피', '키링': '키', '버드': '버' };
+  const MENTION_CLASS = { '피클': 'm-pickle', '키링': 'm-keyring', '버드': 'm-bird', '전체': 'm-all' };
 
   const WELCOME = {
-    sender: '비광',
-    text: '작전 본부 다크모드 가동 완료! 지시하실 일 있으면 @비광, @키링, @부이, @전체로 편하게 남겨 주세요.'
+    sender: '피클',
+    text: 'AI비서 작전 본부 다크모드 가동 완료! 지시하실 일 있으면 @피클, @키링, @버드, @전체로 편하게 남겨 주세요.'
   };
-  const VOY_GREETING = {
-    sender: '부이',
-    text: '부이입니다. 오늘부터 이 본부에서 함께합니다. 폰에서든 PC에서든 여기 남겨 주시면 바로 확인할게요.'
+  const BIRD_GREETING = {
+    sender: '버드',
+    text: '버드입니다. 오늘부터 이 본부에서 함께합니다. 폰에서든 PC에서든 여기 남겨 주시면 바로 확인할게요.'
   };
 
+  /* ── 작전 본부에 글 올리는 방법 (미션 보드 맨 위 안내 카드) ──
+     버드(네이버 Bird)·키링이 그대로 읽고 따라 할 수 있도록
+     '전체 복사' 버튼 하나로 이 글 전문이 복사된다. */
+  const GUIDE_ID = 'guide-how-to-upload';
+  const GUIDE_TITLE = '작전 본부에 글 올리는 방법';
+  const GUIDE_TEXT = `작전 본부에 글 올리는 방법 — 피클 · 키링 · 버드 공통
+
+■ 저장소
+· https://github.com/qlrkd47/hq  (main 브랜치, 공개 저장소)
+· 화면 주소: https://qlrkd47.github.io/hq/
+
+■ ① 사진 zip 올리기
+· 사진은 화면에 싣지 않고 zip 하나로 넣는다.
+· 경로: assets/photos/{id}-photos.zip — {id}는 아래 원고의 id와 똑같이.
+· zip 안 파일 이름: photo1.jpg, photo2.jpg, photo3.jpg … (본문의 [사진 1], [사진 2] 순서와 같은 번호)
+· zip 파일의 실제 바이트 수를 잰다 (아래 zipBytes에 적는다).
+
+■ ② 원고 추가 — assets/articles.js
+· window.HQ_ARTICLES = [ 바로 아래, 배열 맨 위에 객체 1개를 추가한다.
+· 기존 92편은 고치거나 지우지 않는다.
+· 아래 예시를 복사해 값만 바꾼다 (그대로 유효한 형식):
+
+  {
+    "id": "example-drama-ep1-2026-12-24",
+    "title": "제목｜검색어 되는 핵심 단어를 앞에, 40자 안팎",
+    "tags": ["태그1", "태그2", "태그3", "태그4", "태그5", "태그6", "태그7", "태그8"],
+    "body": "첫 줄\\n둘째 줄\\n\\n[사진 1]\\n사진 출처: OO\\n\\n■ 소제목\\n본문 …\\n",
+    "date": "2026-12-24",
+    "category": "방송·연예",
+    "label": "짧은 이름",
+    "media": "사진 설명 3장",
+    "photoCount": 3,
+    "zipUrl": "./assets/photos/example-drama-ep1-2026-12-24-photos.zip",
+    "zipBytes": 123456
+  },
+
+· id: 영문 소문자·숫자·하이픈. zip 파일 이름의 {id}와 반드시 같게.
+· tags: 정확히 8개, 큰따옴표 문자열.
+· body: 줄바꿈은 전부 \\n 로 쓴다 (실제 줄바꿈 금지). 사진 자리는 [사진 1], [사진 2] …
+· date: YYYY-MM-DD / category: 방송·연예 · 요리·내돈내산 · 여행·나들이 · 개미일기 중 하나.
+· label: 카드에 붙는 짧은 이름 / media: 사진 설명(예: "SBS 공식 스틸 3장(…)") / photoCount: 사진 장수.
+· zipUrl: "./assets/photos/{id}-photos.zip" 상대 경로 / zipBytes: zip 파일 바이트 수.
+· 객체 끝 } 뒤에 쉼표(,)를 꼭 붙인다 (다음 원고와 이어지게).
+
+■ ③ 캐시 버전 올리기 (PWA 갱신)
+· index.html: ?v=20261223d 를 새 값으로 바꾼다 (style.css · articles.js · app.js 세 곳 모두, 예: ?v=20261224a).
+· sw.js: VERSION = '2026-12-23.4' 를 새 값으로(예: '2026-12-24.1'), PRECACHE 안의 ?v= 세 개도 같은 값으로.
+· index.html: 탭 배지 #count-drafts 숫자와 "원고 N편" 문구를 실제 편수로 맞춘다.
+
+■ ④ 푸시하고 확인
+· git pull --rebase
+· git add assets/articles.js assets/photos/{id}-photos.zip index.html sw.js
+· git commit -m "원고 추가: {제목} (N편) + 사진 zip, 캐시 v=새값"
+· git push origin main
+· 1~2분 뒤 https://qlrkd47.github.io/hq/ 에서 새 카드와 사진 zip 버튼을 확인한다.
+
+■ 주의
+· JSON 문법(쉼표·따옴표·\\n·대괄호)이 틀리면 원고 보관함 전체가 안 열린다. 푸시 전에 확인한다.
+· 공개 페이지다. 전화번호·주소·계좌 같은 개인정보는 넣지 않는다.
+· 발행은 사용자가 직접 한다. 여기까지는 '본부에 올려 두기'다.`;
+  const GUIDE_MISSION = {
+    id: GUIDE_ID,
+    owner: '공통',
+    kind: 'guide',
+    state: '안내',
+    title: GUIDE_TITLE,
+    text: GUIDE_TEXT,
+    done: false,
+    createdAt: '2026-12-23T06:30:00.000Z',
+    doneAt: null
+  };
+  function isGuide(m) { return !!m && (m.kind === 'guide' || m.id === GUIDE_ID); }
+  function cloneGuide() { return Object.assign({}, GUIDE_MISSION); }
+
   const SEED_MISSIONS = [
-    { owner: '비광', text: '김수현 대만 출국 글 원고·사진 준비 완료', done: true },
-    { owner: '비광', text: '중드 《절월량: 달을 만났을 때》 원고·사진 준비 완료', done: true },
-    { owner: '비광', text: '오늘 밤 21:50 《라이어》 11회 본방 챙기기', done: false },
+    { owner: '피클', text: '김수현 대만 출국 글 원고·사진 준비 완료', done: true },
+    { owner: '피클', text: '중드 《절월량: 달을 만났을 때》 원고·사진 준비 완료', done: true },
+    { owner: '피클', text: '오늘 밤 21:50 《라이어》 11회 본방 챙기기', done: false },
     { owner: '키링', text: '네이버 로그인·블로그 발행 테스트', done: false }
   ];
 
@@ -69,7 +145,7 @@
     });
   }
   function richText(text) {
-    return esc(text).replace(/@(비광|키링|부이|전체)/g, function (m, name) {
+    return esc(text).replace(/@(피클|키링|버드|전체)/g, function (m, name) {
       return '<span class="mention ' + MENTION_CLASS[name] + '">' + m + '</span>';
     });
   }
@@ -154,7 +230,7 @@
       const m = JSON.parse(localStorage.getItem(LS.msg) || 'null');
       const mi = JSON.parse(localStorage.getItem(LS.mis) || 'null');
       if (Array.isArray(m)) state.messages = m;
-      if (Array.isArray(mi)) state.missions = mi;
+      if (Array.isArray(mi)) state.missions = normalizeMissions(mi);
     } catch (e) { /* 무시 */ }
   }
 
@@ -189,12 +265,12 @@
     const now = Date.now();
     return [
       { id: 'seed-welcome', sender: WELCOME.sender, text: WELCOME.text, at: new Date(now - 60000).toISOString() },
-      { id: 'seed-vooy', sender: VOY_GREETING.sender, text: VOY_GREETING.text, at: new Date(now - 30000).toISOString() }
+      { id: 'seed-bird', sender: BIRD_GREETING.sender, text: BIRD_GREETING.text, at: new Date(now - 30000).toISOString() }
     ];
   }
   function defaultMissions() {
     const now = new Date().toISOString();
-    return SEED_MISSIONS.map(function (m, i) {
+    const seeds = SEED_MISSIONS.map(function (m, i) {
       return {
         id: 'seed-m' + (i + 1),
         owner: m.owner,
@@ -204,6 +280,27 @@
         doneAt: m.done ? now : null
       };
     });
+    return [cloneGuide()].concat(seeds);
+  }
+
+  /* 예전 이름으로 저장된 미션을 새 이름으로 바꾸고, 안내 카드가 없으면 맨 위에 끼워 넣는다 */
+  function normalizeMissions(list) {
+    const guides = [];
+    const tasks = [];
+    let seenGuide = false;
+    (Array.isArray(list) ? list : []).forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      const n = Object.assign({}, m, { owner: OWNER_ALIAS[m.owner] || m.owner });
+      if (isGuide(n)) {
+        if (seenGuide) return;
+        seenGuide = true;
+        guides.push(n);
+      } else {
+        tasks.push(n);
+      }
+    });
+    if (!seenGuide) guides.push(cloneGuide());
+    return guides.concat(tasks);
   }
 
   async function boot() {
@@ -226,7 +323,9 @@
         }
       }
       if (remote[1] && Array.isArray(remote[1].missions)) {
-        state.missions = remote[1].missions;
+        state.missions = normalizeMissions(remote[1].missions);
+        // 예전 이름이나 빠진 안내 카드를 정리한 결과가 서버와 다르면 서버 쪽도 고쳐 둔다
+        if (JSON.stringify(state.missions) !== JSON.stringify(remote[1].missions)) needMisSeed = true;
       } else {
         state.missions = defaultMissions();
         needMisSeed = true;
@@ -271,7 +370,7 @@
         }
       }
       if (remote[1] && Array.isArray(remote[1].missions)) {
-        const incoming = remote[1].missions;
+        const incoming = normalizeMissions(remote[1].missions);
         if (JSON.stringify(incoming) !== JSON.stringify(state.missions)) {
           state.missions = incoming;
           renderMissions();
@@ -371,7 +470,7 @@
 
     const frag = document.createDocumentFragment();
     list.forEach(function (m) {
-      const sender = SENDER_CLASS[m.sender] ? m.sender : '비광';
+      const sender = SENDER_CLASS[m.sender] ? m.sender : '피클';
       const cls = SENDER_CLASS[sender];
       const wrap = document.createElement('div');
       wrap.className = 'msg s-' + cls + (m.sender === '박효정' ? ' is-mine' : '') + (m.pending ? ' is-pending' : '') + (m.failed ? ' is-failed' : '');
@@ -472,9 +571,57 @@
   /* ── 미션 렌더 ──────────────────────────────────────── */
   function ownerMeta(owner) {
     return {
-      cls: SENDER_CLASS[owner] || 'bikwang',
-      initial: SENDER_INITIAL[owner] || '비'
+      cls: SENDER_CLASS[owner] || 'pickle',
+      initial: SENDER_INITIAL[owner] || '피'
     };
+  }
+
+  /* 작전 본부에 글 올리는 방법 — 미션 보드 맨 위 안내 카드 */
+  function buildGuideCard(m) {
+    const card = document.createElement('article');
+    card.className = 'guide-card';
+    card.dataset.id = m.id;
+
+    const head = document.createElement('div');
+    head.className = 'guide-head';
+
+    const badge = document.createElement('span');
+    badge.className = 'guide-badge';
+    badge.textContent = m.state || '안내';
+
+    const title = document.createElement('b');
+    title.className = 'guide-title';
+    title.textContent = m.title || GUIDE_TITLE;
+
+    const who = document.createElement('span');
+    who.className = 'guide-who';
+    who.textContent = '공통 · 피클 · 키링 · 버드';
+
+    const spacer = document.createElement('span');
+    spacer.className = 'spacer';
+
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy-btn small guide-copy';
+    copy.textContent = '전체 복사';
+    copy.title = '글 올리는 방법 전문을 복사합니다 (버드·키링에게 그대로 전달)';
+    copy.addEventListener('click', function () {
+      copyText(m.text, copy, '복사했어요. 버드·키링에게 그대로 붙여 넣으세요.');
+    });
+
+    head.appendChild(badge);
+    head.appendChild(title);
+    head.appendChild(who);
+    head.appendChild(spacer);
+    head.appendChild(copy);
+    card.appendChild(head);
+
+    const pre = document.createElement('pre');
+    pre.className = 'guide-text';
+    pre.textContent = m.text;
+    card.appendChild(pre);
+
+    return card;
   }
 
   function renderMissions() {
@@ -482,17 +629,25 @@
     board.innerHTML = '';
     const filter = state.filter;
 
+    const guides = state.missions.filter(isGuide);
+    const tasks = state.missions.filter(function (m) { return !isGuide(m); });
+
     const visibleOwners = filter === 'all' || filter === 'done'
       ? OWNERS
       : OWNERS.filter(function (o) { return o === filter; });
 
     let totalDone = 0;
-    state.missions.forEach(function (m) { if (m.done) totalDone++; });
-    $('#mission-sub').textContent = todayLabel() + ' · 남은 미션 ' + (state.missions.length - totalDone) + '개 / 완료 ' + totalDone + '개';
+    tasks.forEach(function (m) { if (m.done) totalDone++; });
+    $('#mission-sub').textContent = todayLabel() + ' · 남은 미션 ' + (tasks.length - totalDone) + '개 / 완료 ' + totalDone + '개' + (guides.length ? ' · 안내 ' + guides.length + '건' : '');
 
     let shown = 0;
+    // 안내 카드는 '전체'와 '공통'에서 맨 위에, 보드 전체 폭으로 놓인다
+    if (filter === 'all' || filter === '공통') {
+      guides.forEach(function (m) { board.appendChild(buildGuideCard(m)); shown++; });
+    }
+
     visibleOwners.forEach(function (owner) {
-      let items = state.missions.filter(function (m) { return m.owner === owner; });
+      let items = tasks.filter(function (m) { return m.owner === owner; });
       if (filter === 'done') items = items.filter(function (m) { return m.done; });
       if (items.length) shown += items.length;
 
@@ -575,7 +730,7 @@
       board.appendChild(e);
     }
 
-    const pending = state.missions.filter(function (m) { return !m.done; }).length;
+    const pending = tasks.filter(function (m) { return !m.done; }).length;
     const c = $('#count-missions');
     c.textContent = pending;
     c.hidden = pending === 0;
@@ -614,7 +769,7 @@
   async function addMission(owner, text) {
     const clean = String(text || '').trim().slice(0, 120);
     if (!clean) return false;
-    if (OWNERS.indexOf(owner) === -1) owner = '비광';
+    if (OWNERS.indexOf(owner) === -1) owner = '피클';
 
     const item = {
       id: uid(),
@@ -671,7 +826,7 @@
   }
 
   /* ── 복사 ───────────────────────────────────────────── */
-  async function copyText(text, btn) {
+  async function copyText(text, btn, okMsg) {
     let ok = false;
     try {
       if (navigator.clipboard && window.isSecureContext) {
@@ -697,7 +852,7 @@
     }
 
     if (ok) {
-      toast('복사했어요. 네이버 블로그에 붙여 넣으세요.');
+      toast(okMsg || '복사했어요. 네이버 블로그에 붙여 넣으세요.');
       if (btn) {
         const label = btn.dataset.label || btn.textContent.trim();
         btn.dataset.label = label;

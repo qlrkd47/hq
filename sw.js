@@ -1,11 +1,11 @@
 /* =========================================================
-   비광 · 키링 · 부이 작전 본부 — Service Worker
+   AI비서 작전 본부 — Service Worker
    원칙
    · HTML(문서) : 항상 네트워크 우선 → 오프라인일 때만 캐시 사본
    · 정적 파일  : 보조 캐시(stale-while-revalidate) → 즉시 뜨고 뒤에서 갱신
    · mantledb.sh 등 외부 API : 손대지 않음(브라우저가 그대로 네트워크로)
    ========================================================= */
-const VERSION = '2026-12-23.3';
+const VERSION = '2026-12-23.4';
 const CACHE = 'hq-static-' + VERSION;
 const OFFLINE_FALLBACK = './index.html';
 
@@ -13,9 +13,9 @@ const PRECACHE = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/style.css?v=20261223c',
-  './assets/app.js?v=20261223c',
-  './assets/articles.js?v=20261223c',
+  './assets/style.css?v=20261223d',
+  './assets/app.js?v=20261223d',
+  './assets/articles.js?v=20261223d',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'
