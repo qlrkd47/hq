@@ -679,18 +679,27 @@
         card.className = 'mission' + (m.done ? ' is-done' : '');
         card.dataset.id = m.id;
 
+        const labelText = m.title || m.text;
         const check = document.createElement('button');
         check.type = 'button';
         check.className = 'check';
         check.setAttribute('role', 'checkbox');
         check.setAttribute('aria-checked', m.done ? 'true' : 'false');
-        check.setAttribute('aria-label', (m.done ? '완료 취소: ' : '완료 처리: ') + m.text);
+        check.setAttribute('aria-label', (m.done ? '완료 취소: ' : '완료 처리: ') + labelText);
         check.innerHTML = '<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5 9.5 17.5 19.5 6.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         check.addEventListener('click', function () { toggleMission(m.id); });
 
         const right = document.createElement('div');
         right.style.flex = '1';
         right.style.minWidth = '0';
+
+        // 제목이 있는 지시형 미션(버드가 그대로 읽고 실행하는 카드)은 제목을 굵게, 본문은 줄바꿈 그대로
+        if (m.title) {
+          const ttl = document.createElement('div');
+          ttl.className = 'mission-title';
+          ttl.textContent = m.title;
+          right.appendChild(ttl);
+        }
 
         const txt = document.createElement('div');
         txt.className = 'mission-text';
@@ -702,13 +711,24 @@
         span.textContent = m.done ? ('완료 · ' + fmtDayTime(m.doneAt || m.createdAt)) : ('대기 · ' + fmtDayTime(m.createdAt));
         metaRow.appendChild(span);
 
+        const fullText = m.title ? (m.title + '\n\n' + m.text) : m.text;
+        if (m.title || /\n/.test(m.text || '') || (m.text || '').length > 120) {
+          const cp = document.createElement('button');
+          cp.type = 'button';
+          cp.className = 'copy-btn small mission-copy';
+          cp.textContent = '내용 복사';
+          cp.title = '미션 내용 전체를 복사합니다';
+          cp.addEventListener('click', function () { copyText(fullText, cp, '복사했어요. 버드에게 그대로 붙여 넣으세요.'); });
+          metaRow.appendChild(cp);
+        }
+
         right.appendChild(txt);
         right.appendChild(metaRow);
 
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'del';
-        del.setAttribute('aria-label', '미션 삭제: ' + m.text);
+        del.setAttribute('aria-label', '미션 삭제: ' + labelText);
         del.title = '미션 삭제';
         del.textContent = '×';
         del.addEventListener('click', function () { deleteMission(m.id); });
