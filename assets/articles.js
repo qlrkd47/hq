@@ -113,7 +113,7 @@ window.HQ_ARTICLES = [
   "photoCount": 3,
   "zipUrl": "./assets/photos/all-i-hear-is-you-2026-12-28-photos.zip",
   "zipBytes": 374449
- },,
+ },
  {
   "id": "gift-ep8-ratings-2026-12-28",
   "title": "기프트 8회 시청률 8.1%｜임채환 첫 타석·덕천고 우승, 자체 최고 경신",
